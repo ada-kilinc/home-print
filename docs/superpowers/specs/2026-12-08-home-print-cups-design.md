@@ -188,6 +188,17 @@ Gerçek testte bir değişiklik gerektiği ortaya çıkarsa ayrı bir iş olarak
 
 **Geri bildirim:** README ve `DOCS.md`'de USB yolunun gerçek donanımda denenmediği açıkça yazılır. Kullanıcılardan issue şablonuyla geri bildirim istenir.
 
+**Gerçek testin sonucu (Aralık 2026, Raspberry Pi 4, `0.1.0-dev.3`):**
+
+- Eklenti `home-print-addons` deposundan kuruldu. Sayfa şifre sormadan açıldı, günlükte hata yok, Avahi `end0` üzerinde çalışıyor, 631 uyarısı çıkmadı, Rescan çalışıyor. Panel kenar çubuğunda ancak eklentide "Show in sidebar" açılınca görünüyor. Bu adım README'ye ve `DOCS.md`'ye eklendi.
+- `DeskJet_Test` kuyruğu elle kuruldu ve sayfada "Added by hand, Ready" olarak göründü.
+- Testte bir hata çıktı: Sayfa, ağda bulunan yazıcıları ve kendi paylaştığımız kuyruğun ağdan geri gelen kopyasını da "Added by hand / Stopped" diye listeliyordu, çünkü `lpstat -e` DNS-SD ile bulunanları da sayıyor. `0.1.0-dev.4` adları `lpstat -p`'den alıyor.
+- Home Print kuyruğu keşfetti, ama adı "Printer - IPP Everywhere" geldi. CUPS'ın everywhere kuyrukları `printer-make-and-model` olarak bunu bildiriyor. Home Print 1.0.5 kuyruğun açıklamasını (`printer-info`) kullanıyor.
+- Durum sensörü Idle gösterdi. Mürekkep sensörleri gelmedi. CUPS mürekkep düzeylerini (`marker-levels`) yazıcıdan bir işi gönderirken okuyor. Bu testte hiçbir iş yazıcıya gitmediği için düzeyler hiç oluşmamış olabilir. Gerçek bir baskıdan sonra gelip gelmediği denenmedi.
+- Baskı: Ada kâğıt kullanılmasını istemedi. Kuyruğa `job-hold-until-default=indefinite` verildi ve karttan bir PDF gönderildi. İş CUPS'a ulaştı (`DeskJet_Test-1`), bekletildi, sonra `cancel -a` ile iptal edildi. Yazıcıya bir şey gitmedi. Kâğıda baskı bu yüzden test edilmeden kalıyor. İşin kuyruktan yazıcıya geçtiğini CI'daki `ippeveprinter` testi gösteriyor.
+- Kart bekletilen işi "The printer is pausing…" diye gösterdi, sayfa yenilenince Ready'ye döndü. Bu Home Print'te küçük bir ifade sorunu ve ayrıca ele alınacak.
+- HAOS'ta eklentinin kapsayıcı adı `addon_` ile değil, `app_` ile başlıyor.
+
 ## 9. Riskler
 
 - **Sürücü paketleme işin en zor kısmı.** Paket adları ve hangi Debian sürümünde ne geldiği planın ilk adımında imaj derlenerek doğrulanır. Varsayılan liste: `cups`, `cups-filters`, `cups-ipp-utils`, `hplip`, `printer-driver-gutenprint`, `printer-driver-splix`, `printer-driver-foo2zjs`, `printer-driver-brlaser`, `ipp-usb`, `avahi-daemon`, `dbus`. Debian'da olmayan ya da derlenemeyen bir paket çıkarılır ve README'de belirtilir.

@@ -265,6 +265,8 @@ Elle yapılır, Ada ile birlikte. Baskı yalnızca Ada onay verince ve tek sefer
 - [ ] **Step 5:** **Ada'nın onayıyla, tek sefer:** Karttan 1 sayfalık PDF CUPS kuyruğuna gönderilir. Kâğıt çıkmalı, iş `completed` olmalı.
 - [ ] **Step 6:** Kuyruk silinir (`lpadmin -x DeskJet_Test`). Sonuçlar spec 8'deki tabloya "gerçek test" notu olarak işlenir. Commit: `docs(cups): record the real test on a Raspberry Pi 4`.
 
+**Uygulamada:** Kapsayıcının adı HAOS'ta `app_<hash>_home_print_cups` oldu, `addon_` değil. Step 5 kâğıtsız yapıldı: Ada kâğıt istemedi. Kuyruğa `job-hold-until-default=indefinite` verildi, iş CUPS'ta bekletildi ve `cancel -a` ile iptal edildi. Sonuçlar spec 8'de.
+
 ### Task 12: Yayın — Ada'nın onayıyla
 
 Ruling F'den sonra: Adım 1 ve etiket `home-print-addons`'ta, belgeler `home-print`'te.
