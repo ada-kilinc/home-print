@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyipp import IPPConnectionError, IPPError
+from pyipp import IPP, IPPConnectionError, IPPError
 from pyipp.enums import IppOperation
 
 from custom_components.home_print.client import (
@@ -458,3 +458,85 @@ async def test_get_job_no_job_in_response():
     execute = AsyncMock(return_value={"status-code": 0, "jobs": []})
     with pytest.raises(HomePrintError):
         await _client(execute).get_job(1)
+
+
+# --- IPP natural language (#12) -------------------------------------------------
+
+# naturalLanguage tag 0x48, name length 27, value length 2: exactly "en".
+_LANGUAGE_ATTR = b"\x48\x00\x1battributes-natural-language\x00\x02en"
+
+
+async def _captured_requests(monkeypatch) -> tuple[HomePrintClient, list[dict]]:
+    """A real client whose HTTP layer records each message and fails."""
+    from pyipp.exceptions import IPPConnectionError
+
+    sent: list[dict] = []
+
+    async def fake_request(self, uri="", data=None, params=None):
+        sent.append(data)
+        raise IPPConnectionError("recorded")
+
+    monkeypatch.setattr(IPP, "_request", fake_request)
+    client = HomePrintClient(
+        host="cups.local",
+        port=631,
+        base_path="/printers/Samsung",
+        tls=False,
+        verify_ssl=False,
+        session=MagicMock(),
+    )
+    return client, sent
+
+
+def _assert_lowercase_language(message: dict) -> None:
+    from pyipp.serializer import encode_dict
+
+    operation = message["operation-attributes-tag"]
+    # CUPS rejects "en-US" with client-error-bad-request; IPP wants lowercase.
+    assert operation["attributes-natural-language"] == "en"
+    # IPP requires charset first, then natural language.
+    assert list(operation)[:2] == ["attributes-charset", "attributes-natural-language"]
+    assert _LANGUAGE_ATTR in encode_dict(message)
+    assert b"en-US" not in encode_dict(message)
+
+
+async def test_get_printer_attributes_sends_lowercase_language(monkeypatch):
+    client, sent = await _captured_requests(monkeypatch)
+    with pytest.raises(CannotConnect):
+        await client.get_printer_attributes()
+    assert sent
+    _assert_lowercase_language(sent[0])
+
+
+async def test_print_job_sends_lowercase_language(monkeypatch):
+    client, sent = await _captured_requests(monkeypatch)
+    with pytest.raises(CannotConnect):
+        await client.print_job(
+            b"%PDF-1.4",
+            document_format="application/pdf",
+            job_name="doc.pdf",
+            user_name="ada",
+            options=PrintOptions(),
+        )
+    assert sent
+    _assert_lowercase_language(sent[0])
+
+
+async def test_get_job_sends_lowercase_language(monkeypatch):
+    client, sent = await _captured_requests(monkeypatch)
+    with pytest.raises(CannotConnect):
+        await client.get_job(7)
+    assert sent
+    _assert_lowercase_language(sent[0])
+
+
+async def test_language_override_does_not_change_the_callers_message():
+    from custom_components.home_print.client import _with_language
+
+    message = {"operation-attributes-tag": {"job-name": "j"}}
+    out = _with_language(message)
+    assert message == {"operation-attributes-tag": {"job-name": "j"}}
+    assert out["operation-attributes-tag"] == {
+        "attributes-natural-language": "en",
+        "job-name": "j",
+    }

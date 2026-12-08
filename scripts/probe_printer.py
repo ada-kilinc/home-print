@@ -66,7 +66,13 @@ async def fetch_attributes(args: argparse.Namespace) -> dict:
     ) as ipp:
         response = await ipp.execute(
             IppOperation.GET_PRINTER_ATTRIBUTES,
-            {"operation-attributes-tag": {"requested-attributes": ["all"]}},
+            {
+                "operation-attributes-tag": {
+                    # pyipp's default "en-US" is rejected by CUPS (#12).
+                    "attributes-natural-language": "en",
+                    "requested-attributes": ["all"],
+                }
+            },
         )
     printers = response.get("printers") or []
     return printers[0] if printers else {}

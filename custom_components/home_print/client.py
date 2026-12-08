@@ -28,6 +28,27 @@ ATTRIBUTE_TAG_MAP.setdefault("sides", IppTag.KEYWORD)
 ATTRIBUTE_TAG_MAP.setdefault("print-color-mode", IppTag.KEYWORD)
 ATTRIBUTE_TAG_MAP.setdefault("page-ranges", IppTag.RANGE)
 
+# pyipp sends "en-US"; IPP wants naturalLanguage values in lowercase and CUPS
+# answers "en-US" with client-error-bad-request (#12).
+NATURAL_LANGUAGE = "en"
+
+
+def _with_language(message: dict[str, Any]) -> dict[str, Any]:
+    """``message`` with a lowercase attributes-natural-language (a copy).
+
+    pyipp merges this over its own default, keeping charset first and the
+    language second as IPP requires.
+    """
+    operation = message.get("operation-attributes-tag", {})
+    return {
+        **message,
+        "operation-attributes-tag": {
+            "attributes-natural-language": NATURAL_LANGUAGE,
+            **operation,
+        },
+    }
+
+
 REQUESTED_ATTRIBUTES = [
     "printer-uuid",
     "printer-make-and-model",
@@ -183,7 +204,7 @@ class HomePrintClient:
         print_request: bool = False,
     ) -> dict[str, Any]:
         try:
-            return await (ipp or self._ipp).execute(operation, message)
+            return await (ipp or self._ipp).execute(operation, _with_language(message))
         except IPPConnectionError as err:
             if print_request and isinstance(err.__cause__, TimeoutError):
                 raise PrintTimeout(str(err)) from err

@@ -552,6 +552,10 @@ class IppCallError(Exception):
     """The request did not get an IPP answer (network, HTTP, parse)."""
 
 
+# pyipp's default is "en-US"; CUPS rejects it, IPP wants lowercase (#12).
+NATURAL_LANGUAGE = "en"
+
+
 async def ipp_call(
     ipp: IPP, operation: IppOperation, message: dict[str, Any]
 ) -> dict[str, Any]:
@@ -560,6 +564,14 @@ async def ipp_call(
     ``IPP.execute`` raises on any non-ok status and throws away the response
     (and its unsupported-attributes group), so this uses ``raw`` + the parser.
     """
+    operation_attrs = message.get("operation-attributes-tag", {})
+    message = {
+        **message,
+        "operation-attributes-tag": {
+            "attributes-natural-language": NATURAL_LANGUAGE,
+            **operation_attrs,
+        },
+    }
     try:
         raw = await ipp.raw(operation, message)
     except IPPConnectionError as err:

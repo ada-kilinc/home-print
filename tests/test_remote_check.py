@@ -882,3 +882,20 @@ def test_help_mentions_scan_info_json_and_ha(capsys):
     assert "--scan-info" in out
     assert "klasör" in out
     assert "yok sayılır" in out
+
+
+async def test_ipp_call_sends_lowercase_language():
+    """CUPS rejects pyipp's default "en-US" (#12)."""
+    sent = {}
+
+    async def raw(operation, message):
+        sent.update(message)
+        raise rc.IPPError("stop")
+
+    ipp = IPP(host="cups.local", port=631, base_path="/printers/x")
+    ipp.raw = raw
+    message = {"operation-attributes-tag": {"requested-attributes": ["all"]}}
+    with pytest.raises(rc.IppCallError):
+        await rc.ipp_call(ipp, IppOperation.GET_PRINTER_ATTRIBUTES, message)
+    assert sent["operation-attributes-tag"]["attributes-natural-language"] == "en"
+    assert message == {"operation-attributes-tag": {"requested-attributes": ["all"]}}
