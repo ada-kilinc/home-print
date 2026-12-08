@@ -44,7 +44,7 @@
 
 ---
 
-### Görev 1: Eklenti iskeleti ve CI'da imaj derleme
+### Task 1: Eklenti iskeleti ve CI'da imaj derleme
 
 **Files:**
 - Create: `repository.yaml` (`name: Home Print add-ons`, `url: https://github.com/ada-kilinc/home-print`, `maintainer: Ada Kılınç`)
@@ -62,7 +62,7 @@
 - [ ] **Step 5:** `pytest -q tests/test_release_zip.py` çalıştır, PASS olmalı. Push et ve `cups-dev` için CI'da `HACS validation`, `hassfest` ve `cups` işlerinin yeşil olduğunu gör. HACS kırmızıysa dur, spec 6'daki yedek plan (ayrı repo) için Ada'ya dön.
 - [ ] **Step 6:** Commit: `feat(cups): add the add-on skeleton and image build`.
 
-### Görev 2: CUPS, Avahi ve sanal yazıcı servisleri
+### Task 2: CUPS, Avahi ve sanal yazıcı servisleri
 
 **Files:**
 - Create: `cups/rootfs/etc/cups/cupsd.conf` (Global Constraints'teki değerler), `cups/rootfs/etc/avahi/avahi-daemon.conf` (`host-name=home-print-cups`, `use-ipv6=yes`, `publish-workstation=no`)
@@ -79,7 +79,7 @@
 - [ ] **Step 5:** `cups/config.yaml` sürümünü `0.1.0-dev.1` yap, push et ve CI'nin iki imajı da gönderdiğini gör.
 - [ ] **Step 6:** Commit: `feat(cups): run CUPS and Avahi with an optional virtual printer`.
 
-### Görev 3: Avahi denemesi Ada'nın Pi'sinde — DURMA NOKTASI
+### Task 3: Avahi denemesi Ada'nın Pi'sinde — DURMA NOKTASI
 
 Elle yapılır, Ada ile birlikte. Bu görev geçmeden Görev 4'e başlanmaz.
 
@@ -95,7 +95,7 @@ Elle yapılır, Ada ile birlikte. Bu görev geçmeden Görev 4'e başlanmaz.
 - [ ] **Step 6:** Ada sanal yazıcıyı Home Print'e ekler ve karttan 1 sayfalık bir PDF gönderir. Kâğıt çıkmaz. İş "completed" olmalı.
 - [ ] **Step 7:** Geçtiyse Görev 4'e geç. Geçmediyse dur: spec 7.3'teki yedek plan (Supervisor discovery) için tasarım belgesini güncelle ve Ada'ya sun.
 
-### Görev 4: USB yazıcıları bulma ve kalıcı durum
+### Task 4: USB yazıcıları bulma ve kalıcı durum
 
 **Files:**
 - Create: `cups/rootfs/opt/home_print_cups/home_print_cups/{__init__,devices,state}.py`
@@ -122,7 +122,7 @@ Elle yapılır, Ada ile birlikte. Bu görev geçmeden Görev 4'e başlanmaz.
 - [ ] **Step 4:** `pytest -q cups/tests` çalıştır, PASS olmalı. `ruff check cups && ruff format --check cups` temiz olmalı.
 - [ ] **Step 5:** Commit: `feat(cups): find USB printers and keep add-on state`.
 
-### Görev 5: Sürücü eşleştirme
+### Task 5: Sürücü eşleştirme
 
 **Files:**
 - Create: `cups/rootfs/opt/home_print_cups/home_print_cups/drivers.py`, `cups/tests/test_drivers.py`
@@ -147,7 +147,7 @@ Kural (`pick_driver`): `ipp_usb` yazıcı için her zaman `everywhere`. Diğerle
 - [ ] **Step 4:** `pytest -q cups/tests` çalıştır, PASS olmalı.
 - [ ] **Step 5:** Commit: `feat(cups): pick a driver for a USB printer`.
 
-### Görev 6: Kendiliğinden kurulum (`reconcile`)
+### Task 6: Kendiliğinden kurulum (`reconcile`)
 
 **Files:**
 - Create: `cups/rootfs/opt/home_print_cups/home_print_cups/{cups,autosetup}.py`, `cups/tests/test_autosetup.py`
@@ -176,7 +176,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 - [ ] **Step 4:** `pytest -q cups/tests` çalıştır, PASS olmalı.
 - [ ] **Step 5:** Commit: `feat(cups): set up queues for USB printers on their own`.
 
-### Görev 7: Yönetim sayfası ve `manager` süreci
+### Task 7: Yönetim sayfası ve `manager` süreci
 
 **Files:**
 - Create: `cups/rootfs/opt/home_print_cups/home_print_cups/{web,status,__main__}.py`, `.../static/{index.html,app.js,style.css}`
@@ -209,7 +209,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 - [ ] **Step 4:** `pytest -q cups/tests` çalıştır, PASS olmalı. İmajı derle, `ALLOWED_IP=<docker ağ geçidi>` ve `virtual_printer: true` ile çalıştır. Sayfayı gerçek tarayıcıda aç, açık ve koyu temada ekran görüntüsü al, `docs/images/cups-page.png`'ye kaydet ve bak.
 - [ ] **Step 5:** Sürümü `0.1.0-dev.2` yap. Commit: `feat(cups): add the Printers page`.
 
-### Görev 8: Kâğıtsız uçtan uca test (CI)
+### Task 8: Kâğıtsız uçtan uca test (CI)
 
 **Files:**
 - Create: `cups/tests/e2e/test_e2e.py` (yalnızca `E2E_CUPS=1` iken çalışır, yoksa skip)
@@ -226,7 +226,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 - [ ] **Step 3:** CI adımını ekle, yerelde Docker ile çalıştır. Beklenen: PASS.
 - [ ] **Step 4:** Commit: `test(cups): print through the add-on end to end without paper`.
 
-### Görev 9: Haftalık paket kontrolü
+### Task 9: Haftalık paket kontrolü
 
 **Files:**
 - Create: `scripts/cups_package_diff.py`, `tests/test_cups_package_diff.py`, `cups/packages.lock` (`dpkg-query -W -f '${Package} ${Version}\n'` çıktısı, sıralı)
@@ -241,7 +241,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 - [ ] **Step 4:** `pytest -q` çalıştır, PASS olmalı. `gh workflow run cups-weekly.yml --ref cups-dev` ile bir kez çalıştır. `packages.lock` güncelse issue açılmamalı.
 - [ ] **Step 5:** Commit: `ci(cups): check weekly for Debian package updates`.
 
-### Görev 10: Belgeler
+### Task 10: Belgeler
 
 **Files:**
 - Create: `cups/DOCS.md`, `cups/CHANGELOG.md` (`## 0.1.0` altında ilk sürüm), `cups/translations/en.yaml` (`paper_size`, `virtual_printer` açıklamaları), `cups/icon.png` (128×128), `cups/logo.png` (~250×100, mevcut `brand/` görsellerinden)
@@ -253,7 +253,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 - [ ] **Step 2:** `ruff check custom_components tests scripts cups`, `ruff format --check custom_components tests scripts cups`, `pytest -q`, `pytest -q cups/tests`, `npm run format:check`, `npm run build:check` ve `npm test` çalıştır. Hepsi temiz olmalı.
 - [ ] **Step 3:** Commit: `docs(cups): document the add-on and ask USB users for reports`.
 
-### Görev 11: Gerçek test Ada'nın Pi'sinde — DURMA NOKTASI
+### Task 11: Gerçek test Ada'nın Pi'sinde — DURMA NOKTASI
 
 Elle yapılır, Ada ile birlikte. Baskı yalnızca Ada onay verince ve tek seferde yapılır.
 
@@ -264,7 +264,7 @@ Elle yapılır, Ada ile birlikte. Baskı yalnızca Ada onay verince ve tek sefer
 - [ ] **Step 5:** **Ada'nın onayıyla, tek sefer:** Karttan 1 sayfalık PDF CUPS kuyruğuna gönderilir. Kâğıt çıkmalı, iş `completed` olmalı.
 - [ ] **Step 6:** Kuyruk silinir (`lpadmin -x DeskJet_Test`). Sonuçlar spec 8'deki tabloya "gerçek test" notu olarak işlenir. Commit: `docs(cups): record the real test on a Raspberry Pi 4`.
 
-### Görev 12: Yayın — Ada'nın onayıyla
+### Task 12: Yayın — Ada'nın onayıyla
 
 - [ ] **Step 1:** `cups/config.yaml` sürümünü `0.1.0` yap, `cups/packages.lock`'u imajdan yenile. Commit: `chore: release cups 0.1.0`.
 - [ ] **Step 2:** Ada'nın onayıyla `cups-dev`'i `main`'e birleştir ve push et. Sonra `cups-v0.1.0` etiketini at ve push et. CI imajları göndermeli. GitHub Release oluşturulmadığını ve HACS'ın "Latest"inin hâlâ `v1.0.4` olduğunu doğrula.
