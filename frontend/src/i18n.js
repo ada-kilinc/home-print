@@ -72,6 +72,7 @@ export const STRINGS = {
     upload_failed: "Yazdırılamadı (HTTP {status}).",
     job_printing: "Yazdırılıyor…",
     job_held: "Yazıcıda bekliyor…",
+    job_held_queue: "Baskı kuyruğunda bekletiliyor…",
     job_pausing: "Yazıcı bekliyor…",
     job_pausing_duplex:
       "Yazıcı bekliyor… Çift taraflı baskıda arka yüz öncesi mürekkebin kuruması beklenir.",
@@ -237,6 +238,7 @@ export const STRINGS = {
     upload_failed: "Printing failed (HTTP {status}).",
     job_printing: "Printing…",
     job_held: "Waiting at the printer…",
+    job_held_queue: "Held in the print queue…",
     job_pausing: "The printer is pausing…",
     job_pausing_duplex:
       "The printer is pausing… With two-sided printing it waits for the ink to dry before the back side.",

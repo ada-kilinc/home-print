@@ -702,6 +702,16 @@ describe("job paused or stopped", () => {
     expect(isError(card)).toBe(false);
   });
 
+  it("says a job held by the print queue is held there, not that the printer pauses", async () => {
+    const { card } = await startJob([
+      { job_id: 42, state: "held", reasons: ["job-hold-until-specified"] },
+    ]);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(text(card, "message")).toBe("Baskı kuyruğunda bekletiliyor…");
+    expect(text(card, "detail")).toBe("");
+    expect(isError(card)).toBe(false);
+  });
+
   it("keeps the error style for a stopped job with a known problem, then clears it", async () => {
     const { card } = await startJob([
       { job_id: 42, state: "stopped", reasons: ["media-empty-error"] },
@@ -813,6 +823,10 @@ describe("job paused or stopped", () => {
     const h = HomePrintCard.helpers;
     expect(h.jobLabel("en", { state: "stopped", reasons: [] })).toBe("The printer is pausing…");
     expect(h.jobLabel("en", { state: "stopped", reasons: [] }, { twoSided: true })).toBe(DUPLEX_EN);
+    expect(h.jobLabel("en", { state: "held", reasons: ["job-hold-until-specified"] })).toBe(
+      "Held in the print queue…",
+    );
+    expect(h.visibleRawReasons(["job-hold-until-specified"])).toEqual([]);
     expect(h.jobLabel("tr", { state: "stopped", reasons: ["media-jam"] })).toBe(
       "Yazıcı durdu, yazıcıya bak. (Kâğıt sıkıştı)",
     );

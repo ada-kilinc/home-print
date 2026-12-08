@@ -77,6 +77,7 @@ var REASONS = [
   [["marker-supply-empty", "toner-empty"], "reason_ink_empty"],
   [["door-open", "cover-open"], "reason_cover_open"]
 ];
+var QUEUE_HOLD_REASON = "job-hold-until";
 var NOISE_REASONS = [
   "none",
   "job-printing",
@@ -163,6 +164,7 @@ var STRINGS = {
     upload_failed: "Yazdırılamadı (HTTP {status}).",
     job_printing: "Yazdırılıyor…",
     job_held: "Yazıcıda bekliyor…",
+    job_held_queue: "Baskı kuyruğunda bekletiliyor…",
     job_pausing: "Yazıcı bekliyor…",
     job_pausing_duplex: "Yazıcı bekliyor… Çift taraflı baskıda arka yüz öncesi mürekkebin kuruması beklenir.",
     job_stopped: "Yazıcı durdu, yazıcıya bak.",
@@ -322,6 +324,7 @@ var STRINGS = {
     upload_failed: "Printing failed (HTTP {status}).",
     job_printing: "Printing…",
     job_held: "Waiting at the printer…",
+    job_held_queue: "Held in the print queue…",
     job_pausing: "The printer is pausing…",
     job_pausing_duplex: "The printer is pausing… With two-sided printing it waits for the ink to dry before the back side.",
     job_stopped: "The printer has stopped. Check the printer.",
@@ -477,7 +480,11 @@ function isAuthError(err, hass) {
 function visibleRawReasons(reasons) {
   const raw = Array.isArray(reasons) ? reasons.map((r) => String(r ?? "")) : [];
   return [
-    ...new Set(raw.filter((r) => r && !NOISE_REASONS.includes(r) && reasonLabel("en", r) === null))
+    ...new Set(
+      raw.filter(
+        (r) => r && !NOISE_REASONS.includes(r) && !r.startsWith(QUEUE_HOLD_REASON) && reasonLabel("en", r) === null
+      )
+    )
   ];
 }
 function knownReasons(lang, status) {
@@ -497,6 +504,8 @@ function jobLabel(lang, status, { twoSided: twoSided2 = false } = {}) {
     case "processing":
       return t(lang, "job_printing");
     case "held":
+      if (Array.isArray(status.reasons) && status.reasons.some((r) => String(r).startsWith(QUEUE_HOLD_REASON)))
+        return t(lang, "job_held_queue");
       return reasons.length ? withReasons("job_held") : t(lang, "job_pausing");
     case "stopped":
       return reasons.length ? withReasons("job_stopped") : pausing();

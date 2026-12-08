@@ -4,6 +4,7 @@ import {
   DEFAULT_FORMATS,
   EXT_FORMATS,
   NOISE_REASONS,
+  QUEUE_HOLD_REASON,
   REASONS,
   SCAN_ERRORS,
   WORD_EXTS,
@@ -69,7 +70,15 @@ export function isAuthError(err, hass) {
 export function visibleRawReasons(reasons) {
   const raw = Array.isArray(reasons) ? reasons.map((r) => String(r ?? "")) : [];
   return [
-    ...new Set(raw.filter((r) => r && !NOISE_REASONS.includes(r) && reasonLabel("en", r) === null)),
+    ...new Set(
+      raw.filter(
+        (r) =>
+          r &&
+          !NOISE_REASONS.includes(r) &&
+          !r.startsWith(QUEUE_HOLD_REASON) &&
+          reasonLabel("en", r) === null,
+      ),
+    ),
   ];
 }
 
@@ -95,6 +104,11 @@ export function jobLabel(lang, status, { twoSided = false } = {}) {
     case "processing":
       return t(lang, "job_printing");
     case "held":
+      if (
+        Array.isArray(status.reasons) &&
+        status.reasons.some((r) => String(r).startsWith(QUEUE_HOLD_REASON))
+      )
+        return t(lang, "job_held_queue");
       return reasons.length ? withReasons("job_held") : t(lang, "job_pausing");
     case "stopped":
       return reasons.length ? withReasons("job_stopped") : pausing();

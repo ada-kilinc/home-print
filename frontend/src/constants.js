@@ -72,6 +72,8 @@ export const REASONS = [
   [["marker-supply-empty", "toner-empty"], "reason_ink_empty"],
   [["door-open", "cover-open"], "reason_cover_open"],
 ];
+// Why the print queue (often CUPS) holds a job; the card says so in words.
+export const QUEUE_HOLD_REASON = "job-hold-until";
 // Housekeeping keywords printers send all the time; never worth showing.
 export const NOISE_REASONS = [
   "none",
