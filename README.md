@@ -17,7 +17,7 @@ Print and scan with your network printer from a Home Assistant dashboard, wherev
 - A dashboard card with Print and Scan tabs, history and previews.
 - `home_print.print_file` and `home_print.scan` actions for automations.
 
-Not supported: Word/ODF files (save as PDF), USB-only printers, SANE scanners and OCR.
+Not supported: Word/ODF files (save as PDF), SANE scanners and OCR. USB-only printers need the [CUPS add-on](#usb-printers-experimental).
 
 ## Install
 
@@ -78,6 +78,10 @@ data:
   folder: /media/documents   # optional extra copy
 response_variable: scan  # scan.path, scan.copy, scan.name, scan.pages
 ```
+
+## USB printers (experimental)
+
+A printer plugged into your Home Assistant machine with USB can be shared with the **Home Print CUPS** add-on, from [home-print-addons](https://github.com/ada-kilinc/home-print-addons) (Home Assistant OS and Supervised only). It runs CUPS, sets up a queue for each USB printer and announces it on your network, so Home Print finds it like any network printer. It is experimental: it has been tested with a virtual printer, not yet with real USB printers.
 
 ## Privacy
 

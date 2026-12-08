@@ -16,6 +16,7 @@
 - **Ruling B — sabit Ingress portu:** `ingress_port: 8632`. Neden: Port 0 olsaydı portu Supervisor API'sinden okumak gerekirdi. Bu da CI'daki testi ve yerel çalıştırmayı zorlaştırırdı. Çakışma ihtimali düşük, çakışırsa günlükte açık bir hata verilir. Spec 7.2'deki `ingress_port: 0` yerine bu geçerli.
 - **Ruling C — Avahi ana makine adı:** Sabit `home-print-cups`. Neden: HAOS'un ana makine adını okumak `hassio_api` gerektirirdi. Spec'teki `<ana makine adı>-cups` yalnızca öneriydi.
 - **Ruling D — `virtual_printer` seçeneği (yeni, Ada onaylamalı):** Varsayılanı `false`. Açılınca eklenti, kâğıt basmayan bir sanal yazıcı (`ippeveprinter`) ve ona bağlı `Home_Print_Virtual` kuyruğunu kurar. Neden: Avahi denemesi (Görev 3), CI'daki uçtan uca test ve kullanıcının "Home Print ↔ eklenti yolu çalışıyor mu" sorusu aynı şeyle cevaplanır. Kâğıt harcanmaz, ayrıca test iskeleti yazmak gerekmez.
+- **Ruling F — ayrı repo (Ada'nın kararı, Görev 10'dan sonra):** Eklenti `ada-kilinc/home-print-addons` reposuna, geçmişiyle birlikte taşındı (`git filter-repo`). Yeni repoda dosya yolları aynı kalıyor (`cups/`, `repository.yaml`, `scripts/cups_package_diff.py`, `tests/test_cups_package_diff.py`, iki workflow ve issue şablonu). İmaj adları değişmiyor; GHCR paketlerine yeni repo için yazma izni verilir. Yeni repo `main`'den test imajı, `cups-v*` etiketinden sürüm imajı yayınlar. Görev 11 ve 12 bu repoya göre yapılır. Home Print reposuna yalnızca belgeler ve README'deki bağlantı girer, `cups-dev` dalı kapatılır.
 - **Ruling E — IPP-over-USB yazıcıların bulunması:** `ipp-usb` yazıcıyı loopback'te DNS-SD ile duyurur. `manager` bunu `avahi-browse -rpt _ipp._tcp` çıktısındaki `127.0.0.1`/`::1` kayıtlarından okur. Aynı yazıcının `usb://` kaydı, TXT'deki `usb_SER` seri numarasıyla eşleşirse atlanır. Seri yoksa marka ve modelle eşleşirse atlanır. **Test edilemiyor:** Çıktı biçimleri belgelerden yazılmış sentetik fixture'lardır ve öyle işaretlenir.
 
 ## Global Constraints
@@ -257,7 +258,7 @@ Kurulum çağrısı: `lpadmin -p <queue> -E -v <uri> -m <driver> -o printer-is-s
 
 Elle yapılır, Ada ile birlikte. Baskı yalnızca Ada onay verince ve tek seferde yapılır.
 
-- [ ] **Step 1:** Ada eklentiyi `0.1.0-dev.N`'e günceller. `virtual_printer` kapalıdır.
+- [ ] **Step 1:** Ada eklenti mağazasından eski `home-print#cups-dev` deposunu kaldırır, `home-print-addons`'u ekler ve eklentiyi oradan `0.1.0-dev.N` olarak kurar. `virtual_printer` kapalıdır.
 - [ ] **Step 2:** Sayfa kenar çubuğunda açılıyor, şifre sormuyor, "No printers yet" gösteriyor ve Rescan çalışıyor mu kontrol et. Yönetici olmayan bir kullanıcıda panel görünmemeli.
 - [ ] **Step 3:** DeskJet kuyruğu kurulur. Ada Advanced SSH & Web Terminal'de (koruma modu kapalı) `docker exec addon_<hash>_home_print_cups lpadmin -p DeskJet_Test -E -v ipp://<deskjet-ip>/ipp/print -m everywhere -o printer-is-shared=true` komutunu çalıştırır. Kuyruk sayfada görünmeli (connection `other`, chosen_by `manual`, otomatik kurulum ona dokunmaz).
 - [ ] **Step 4:** Home Print "DeskJet_Test"i keşfeder ve Ada ekler. Durum, mürekkep sensörleri (gelmeyebilir, not et) ve kartta seçenekler kontrol edilir.
@@ -266,6 +267,8 @@ Elle yapılır, Ada ile birlikte. Baskı yalnızca Ada onay verince ve tek sefer
 
 ### Task 12: Yayın — Ada'nın onayıyla
 
-- [ ] **Step 1:** `cups/config.yaml` sürümünü `0.1.0` yap, `cups/packages.lock`'u imajdan yenile. Commit: `chore: release cups 0.1.0`.
-- [ ] **Step 2:** Ada'nın onayıyla `cups-dev`'i `main`'e birleştir ve push et. Sonra `cups-v0.1.0` etiketini at ve push et. CI imajları göndermeli. GitHub Release oluşturulmadığını ve HACS'ın "Latest"inin hâlâ `v1.0.4` olduğunu doğrula.
-- [ ] **Step 3:** Ada eklenti deposunu `#cups-dev` yerine ana adresle yeniden ekler ve `0.1.0`'a günceller. Eklenti açılmalı ve kuyruklar durmalı.
+Ruling F'den sonra: Adım 1 ve etiket `home-print-addons`'ta, belgeler `home-print`'te.
+
+- [ ] **Step 1:** `home-print-addons`'ta `cups/config.yaml` sürümünü `0.1.0` yap, `cups/packages.lock`'u amd64 imajından yenile. Commit: `chore: release cups 0.1.0`.
+- [ ] **Step 2:** Ada'nın onayıyla `home-print-addons`'ta `cups-v0.1.0` etiketini at ve push et. CI imajları göndermeli. Bu repoda HACS olmadığı için GitHub Release açmak serbest; açılıp açılmayacağına Ada karar verir. `home-print`'te `cups-addon-docs` dalı (belgeler ve README bağlantısı) Ada'nın onayıyla `main`'e girer; `cups-dev` dalı silinir.
+- [ ] **Step 3:** Ada eklentiyi `0.1.0`'a günceller. Eklenti açılmalı ve kuyruklar durmalı.

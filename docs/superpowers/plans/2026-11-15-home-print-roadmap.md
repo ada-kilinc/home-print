@@ -34,4 +34,4 @@ Plan 4 (tarama) uygulandı: eSCL istemcisi, arşiv, `home_print.scan`, kartta Ta
 ## Durum notu (2026-12-08)
 
 - **Plan 5 kapsam daraltılarak yeniden açıldı (#5).** #12, USB yazıcısını CUPS ile paylaşıp Home Print kullananların gerçekten olduğunu gösterdi. HAOS kutusuna USB yazıcı takanlar için de düzgün bir yol yok. Yalnızca CUPS kısmı geri geldi: Home Print CUPS eklentisi. SANE köprüsü, OCR ve bağımsız Docker imajı kapsam dışında.
-- Spec: `docs/superpowers/specs/2026-12-08-home-print-cups-design.md`. Plan: `docs/superpowers/plans/2026-12-08-plan-5-cups-addon.md`. İş `cups-dev` dalında, Ada'nın Raspberry Pi 4'ündeki testten sonra `main`'e girecek.
+- Spec: `docs/superpowers/specs/2026-12-08-home-print-cups-design.md`. Plan: `docs/superpowers/plans/2026-12-08-plan-5-cups-addon.md`. Eklenti ayrı repoda: [ada-kilinc/home-print-addons](https://github.com/ada-kilinc/home-print-addons). Burada yalnızca belgeler ve README'deki bağlantı duruyor.

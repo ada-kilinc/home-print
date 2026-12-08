@@ -1,6 +1,6 @@
 # Home Print CUPS: USB yazıcılar için eklenti — Tasarım Belgesi
 
-Tarih: 2026-12-08 · Durum: taslak (Ada'nın onayını bekliyor)
+Tarih: 2026-12-08 · Durum: onaylandı (2026-12-08). Güncelleme: eklenti ayrı repoya taşındı, bkz. 5
 İlgili: #5 (Plan 5, kapsam daraltılarak yeniden açılacak), #12, ana tasarım belgesi `2026-11-15-home-print-design.md` (7.4)
 
 ## 1. Amaç ve neden
@@ -40,7 +40,7 @@ Hedef: Kullanıcı USB yazıcısını HA'nın çalıştığı cihaza takar ve ek
 ## 5. Kısıtlar
 
 - Eklentiler yalnızca HAOS ve Supervised kurulumlarda var.
-- Eklenti Home Print ile aynı repoda durur. HACS doğrulaması ve release zip'i değişmeden kalmalı (bkz. 6).
+- Eklenti ayrı bir repoda durur: `ada-kilinc/home-print-addons` (Ada'nın kararı, 2026-12-08). İlk tasarımda aynı repoya konmuştu. Görev 1–10 orada yapıldı ve geçmişiyle birlikte taşındı. Home Print reposunda yalnızca bu belgeler ve README'deki bağlantı kalır.
 - GitHub'daki her şey İngilizce: eklentinin sayfası, `DOCS.md`, README, issue şablonu, commit ve sürüm notları.
 - USB yazıcı yolu gerçek donanımda test edilemiyor, çünkü Ada'nın USB yazıcısı yok (bkz. 8).
 
@@ -64,6 +64,8 @@ Hedef: Kullanıcı USB yazıcısını HA'nın çalıştığı cihaza takar ve ek
 **Depo (karar benim, araştırmaya dayanarak)**
 
 Eklenti aynı repoya konur. HACS, `repository.yaml` dosyasına yalnızca `custom_components/` altında klasör yoksa bakıyor (`hacs/integration`, `repositories/integration.py`). Bizde `home_print` var, o dala hiç girilmiyor. Release zip yalnızca `custom_components/home_print`'ten üretiliyor (`scripts/build_release_zip.py`). Supervisor eklentileri her derinlikte arıyor, gizli klasörleri ve `rootfs` klasörlerini atlıyor. Repoda şu an başka bir `config.yaml` yok. Kalan risk: `hacs/action`'ın kodunu okumadık. Bunu, eklentiyi ekleyen ilk PR'da CI çalıştırarak doğrularız (bkz. 8). Olmazsa yedek plan ayrı bir repo.
+
+**Güncelleme (2026-12-08):** Aynı repo teknik olarak sorunsuz çalıştı (HACS doğrulaması ve hassfest yeşildi). Ada yine de eklentiyi ayrı bir repoda tutmayı seçti: `ada-kilinc/home-print-addons`. Bu sayede eklentinin kendi sürümleri ve issue'ları olur, HACS ile hiç karışmaz. Bedeli şu: uçtan uca test Home Print'in IPP istemcisini kullanmak için CI'da `home-print`'i ayrıca checkout ediyor.
 
 **Temel imaj (karar benim)**
 
