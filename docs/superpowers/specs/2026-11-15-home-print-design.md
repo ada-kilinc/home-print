@@ -127,7 +127,7 @@ Son: rapor.pdf ✓ 16:52 — Ada
 
 ### 7.4 İsteğe bağlı yardımcı sunucu: Home Print Server (`server/`)
 
-> **Plan 5 iptal edildi (2026-11-26, #5).** Home Print Server (CUPS, SANE köprüsü, OCR) yapılmayacak. Yazıcısı olmayan tarayıcılar ve `_uscan`/`_uscans` keşfi entegrasyonda v0.3.13'ten beri var.
+> **Plan 5 kapsam daraltılarak yeniden açıldı (2026-12-08, #5).** 26 Kasım'da iptal edilmişti. #12 USB yazıcısını CUPS ile paylaşan kullanıcıların gerçekten olduğunu gösterince yalnızca CUPS kısmı geri geldi: USB yazıcılar için bir HA eklentisi (Home Print CUPS). SANE köprüsü, OCR ve bağımsız Docker imajı kesin olarak kapsam dışında. Güncel tasarım `2026-12-08-home-print-cups-design.md`'de, aşağıdaki maddeler yalnızca tarihçe için duruyor.
 
 HA eklentisi olarak gelir, bağımsız bir Docker imajı olarak da çalışır. İçinde CUPS, SANE köprüsü ve OCR ucu var.
 

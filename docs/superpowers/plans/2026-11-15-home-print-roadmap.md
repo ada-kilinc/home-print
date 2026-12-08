@@ -10,7 +10,7 @@ Spec birbirinden bağımsız test edilebilen birkaç alt sistemi kapsıyor. Bu y
 | 2 | Kart: Yazdır sekmesi | Ana sayfa kartından telefonla yazdırma | 7.3 |
 | 3 | Dönüştürme | Raster yazıcılar, sayfa aralığı, fotoğrafı sayfaya sığdırma | 13 |
 | 4 | Tarama: eSCL, arşiv, Yazdır'ın altında Tara düğmesi; geçmişte Taramalar sekmesi | Tarama, ön izleme, indirme, geçmişte Taramalar sekmesi, `home_print.scan` | 7.5 |
-| 5 | ~~Home Print Server: CUPS + SANE köprüsü + OCR~~ **İptal edildi (#5)** | Eski/USB cihazlar ve aranabilir PDF; HA eklentisi ve bağımsız Docker imajı | 7.4, 7.5 (SANE/OCR) |
+| 5 | Home Print CUPS: USB yazıcılar için HA eklentisi (kapsam daraltılarak yeniden açıldı, #5) | USB yazıcı kendiliğinden kuyruk olur, Ingress'te yönetim sayfası, mDNS ile Home Print'te ve ağda görünür | `2026-12-08-home-print-cups-design.md` |
 | 6 | Yayın | İsim çakışma kontrolü, README (tr+en, tek tık düğmeleri), CI (hassfest, HACS, eklenti derlemesi), ilk sürüm | 10, 11, 12 |
 
 ## Durum notu (2026-11-16)
@@ -30,3 +30,8 @@ Plan 4 (tarama) uygulandı: eSCL istemcisi, arşiv, `home_print.scan`, kartta Ta
 
 - HACS varsayılan listesine kabul edildi, sürüm 1.0.0.
 - **Plan 5 iptal edildi (#5).** Home Print Server (CUPS, SANE köprüsü, OCR) yapılmayacak: evdeki yazıcıların çoğu artık ağ yazıcısı ve Home Print onlara doğrudan ulaşıyor; USB ya da eski cihazlar için hazır eklentiler var. Yazıcısı olmayan tarayıcılar ve `_uscan`/`_uscans` keşfi v0.3.13'ten beri entegrasyonda.
+
+## Durum notu (2026-12-08)
+
+- **Plan 5 kapsam daraltılarak yeniden açıldı (#5).** #12, USB yazıcısını CUPS ile paylaşıp Home Print kullananların gerçekten olduğunu gösterdi. HAOS kutusuna USB yazıcı takanlar için de düzgün bir yol yok. Yalnızca CUPS kısmı geri geldi: Home Print CUPS eklentisi. SANE köprüsü, OCR ve bağımsız Docker imajı kapsam dışında.
+- Spec: `docs/superpowers/specs/2026-12-08-home-print-cups-design.md`. Plan: `docs/superpowers/plans/2026-12-08-plan-5-cups-addon.md`. İş `cups-dev` dalında, Ada'nın Raspberry Pi 4'ündeki testten sonra `main`'e girecek.
