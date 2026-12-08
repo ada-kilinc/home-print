@@ -154,4 +154,5 @@ def parse_printer(data: dict[str, Any]) -> PrinterInfo:
         state_reasons=tuple(as_list(data.get("printer-state-reasons"))),
         markers=markers,
         capabilities=capabilities,
+        printer_info=str(data.get("printer-info", "")),
     )

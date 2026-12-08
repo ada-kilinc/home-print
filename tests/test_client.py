@@ -9,6 +9,7 @@ from pyipp import IPP, IPPConnectionError, IPPError
 from pyipp.enums import IppOperation
 
 from custom_components.home_print.client import (
+    REQUESTED_ATTRIBUTES,
     CannotConnect,
     HomePrintClient,
     HomePrintError,
@@ -29,6 +30,7 @@ from custom_components.home_print.models import (
 
 FIXTURE = Path(__file__).parent / "fixtures" / "printer_generic.json"
 DESKJET_FIXTURE = Path(__file__).parent / "fixtures" / "printer_hp_deskjet_4670.json"
+CUPS_FIXTURE = Path(__file__).parent / "fixtures" / "printer_cups_everywhere.json"
 
 
 def _client(execute: AsyncMock) -> HomePrintClient:
@@ -92,6 +94,36 @@ def test_parse_generic_fixture_still_works():
     assert info.make_model == "Generic IPPE-4000 series"
     assert "application/pdf" in info.capabilities.document_formats
     assert info.capabilities.copies_max == 99
+
+
+def test_printer_info_is_requested():
+    assert "printer-info" in REQUESTED_ATTRIBUTES
+
+
+def test_cups_everywhere_queue_is_named_by_printer_info():
+    info = parse_printer(json.loads(CUPS_FIXTURE.read_text()))
+    assert info.make_model == "Printer - IPP Everywhere"
+    assert info.printer_info == "DeskJet via CUPS"
+    assert info.name == "DeskJet via CUPS"
+
+
+@pytest.mark.parametrize("make_model", ["", "HP DeskJet 4600 series - IPP Everywhere"])
+def test_generic_make_model_falls_back_to_printer_info(make_model):
+    data = json.loads(CUPS_FIXTURE.read_text())
+    data["printer-make-and-model"] = make_model
+    assert parse_printer(data).name == "DeskJet via CUPS"
+
+
+def test_direct_printer_keeps_make_model_as_name():
+    data = json.loads(DESKJET_FIXTURE.read_text())
+    data["printer-info"] = "Office printer"
+    assert parse_printer(data).name == "HP DeskJet 4670 series"
+
+
+def test_generic_make_model_without_printer_info_keeps_make_model():
+    data = json.loads(CUPS_FIXTURE.read_text())
+    del data["printer-info"]
+    assert parse_printer(data).name == "Printer - IPP Everywhere"
 
 
 def test_pwg_resolutions_accepts_list_of_lists():

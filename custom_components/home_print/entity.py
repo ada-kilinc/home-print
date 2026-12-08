@@ -26,7 +26,7 @@ class HomePrintEntity(CoordinatorEntity[HomePrintCoordinator]):
         scheme = "https" if entry.data.get(CONF_SSL) else "http"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, ident)},
-            name=info.make_model or entry.title,
+            name=info.name or entry.title,
             manufacturer=manufacturer or None,
             model=model or info.make_model or None,
             serial_number=info.serial,

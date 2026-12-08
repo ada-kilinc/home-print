@@ -170,7 +170,7 @@ class HomePrintConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 )
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title=info.make_model, data=data)
+                return self.async_create_entry(title=info.name, data=data)
 
         defaults = user_input or {}
         schema = vol.Schema(
@@ -250,8 +250,8 @@ class HomePrintConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured(updates=self._zeroconf_updates(data))
 
         self._data = data
-        self._title = info.make_model
-        self.context["title_placeholders"] = {"name": info.make_model}
+        self._title = info.name
+        self.context["title_placeholders"] = {"name": info.name}
         return await self.async_step_zeroconf_confirm()
 
     async def _async_step_scanner_zeroconf(
@@ -319,8 +319,8 @@ class HomePrintConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_SCANNER_ANNOUNCED: url,
                 CONF_SCANNER_TXT: txt,
             }
-            self._title = info.make_model
-            self.context["title_placeholders"] = {"name": info.make_model}
+            self._title = info.name
+            self.context["title_placeholders"] = {"name": info.name}
             return await self.async_step_zeroconf_confirm()
 
         session = async_get_clientsession(self.hass, verify_ssl=False)

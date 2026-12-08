@@ -12,7 +12,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.home_print.client import CannotConnect
+from custom_components.home_print.client import CannotConnect, parse_printer
 from custom_components.home_print.const import (
     CONF_ADMIN_ONLY,
     CONF_BASE_PATH,
@@ -160,6 +160,21 @@ async def test_zeroconf_discovery_confirm(hass, mock_client):
         CONF_VERIFY_SSL: False,
     }
     assert result["result"].unique_id == UUID
+
+
+async def test_zeroconf_cups_queue_is_titled_by_printer_info(hass, mock_client):
+    fixture = Path(__file__).parent / "fixtures" / "printer_cups_everywhere.json"
+    mock_client.get_printer.return_value = parse_printer(
+        json.loads(fixture.read_text())
+    )
+    result = await _start_zc(hass, _zc(rp="printers/DeskJet_Test", UUID=None))
+    assert result["step_id"] == "zeroconf_confirm"
+    assert result["description_placeholders"]["name"] == "DeskJet via CUPS"
+    flow = hass.config_entries.flow.async_get(result["flow_id"])
+    assert flow["context"]["title_placeholders"] == {"name": "DeskJet via CUPS"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["title"] == "DeskJet via CUPS"
+    assert result["data"][CONF_BASE_PATH] == "/printers/DeskJet_Test"
 
 
 async def test_zeroconf_ipps_sets_tls(hass, mock_client):

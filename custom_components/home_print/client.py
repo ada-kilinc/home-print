@@ -52,6 +52,7 @@ def _with_language(message: dict[str, Any]) -> dict[str, Any]:
 REQUESTED_ATTRIBUTES = [
     "printer-uuid",
     "printer-make-and-model",
+    "printer-info",
     "printer-device-id",
     "printer-state",
     "printer-state-reasons",

@@ -78,6 +78,17 @@ class PrinterInfo:
     state_reasons: tuple[str, ...]
     markers: tuple[Marker, ...]
     capabilities: Capabilities
+    printer_info: str = ""  # free-text description, set by CUPS (lpadmin -D)
+
+    @property
+    def name(self) -> str:
+        """What to call the printer: its make and model.
+
+        A driverless CUPS queue reports a placeholder ("Printer - IPP
+        Everywhere"); then its description names it better.
+        """
+        generic = not self.make_model or self.make_model.endswith("IPP Everywhere")
+        return (self.printer_info if generic else "") or self.make_model
 
 
 @dataclass(frozen=True)

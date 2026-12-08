@@ -1,0 +1,20 @@
+{
+  "printer-uuid": "urn:uuid:5c1e2d3f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+  "printer-name": "DeskJet_Test",
+  "printer-info": "DeskJet via CUPS",
+  "printer-make-and-model": "Printer - IPP Everywhere",
+  "printer-state": 3,
+  "printer-state-reasons": "none",
+  "printer-uri-supported": ["ipp://homeassistant.local:631/printers/DeskJet_Test"],
+  "document-format-supported": [
+    "application/octet-stream",
+    "application/pdf",
+    "image/jpeg",
+    "image/pwg-raster",
+    "image/urf"
+  ],
+  "sides-supported": ["one-sided"],
+  "print-color-mode-supported": ["monochrome", "color"],
+  "copies-supported": [1, 9999],
+  "page-ranges-supported": true
+}
