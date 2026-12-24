@@ -1,0 +1,44 @@
+name: Core IPP library
+
+# Home Print uses whichever IPP library Home Assistant Core installs (#13).
+# Run the tests against the one in the current release and the one coming next,
+# so a breaking change shows up here before it reaches users.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Core ${{ matrix.core }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        core: [master, dev] # latest release, next release
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - name: Install the IPP library Core uses
+        env:
+          CORE: ${{ matrix.core }}
+        run: |
+          curl -fsSL --retry 3 -o ipp.json \
+            "https://raw.githubusercontent.com/home-assistant/core/$CORE/homeassistant/components/ipp/manifest.json"
+          jq -er '.requirements[]' ipp.json > ipp.txt
+          cat ipp.txt
+          # Both libraries write to the same folder, so remove the old one first.
+          pip uninstall -y pyipp
+          pip install -r ipp.txt
+      - run: pytest -q

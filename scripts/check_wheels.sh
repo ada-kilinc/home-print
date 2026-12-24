@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that pyipp, pypdfium2, Pillow and numpy have prebuilt musl (Alpine) wheels,
+# Check that pypdfium2, Pillow and numpy have prebuilt musl (Alpine) wheels,
 # which is what Home Assistant OS / the HA container images use.
 #
 # Preferred: try a real install inside python:<ver>-alpine via Docker.
@@ -13,7 +13,7 @@ PYVER="${1:-3.13}"
 # Keep in sync with manifest.json requirements. The manifest gives Pillow and
 # numpy as minimums (>=) so HA core's own pins win; this checks those minimum
 # versions exactly, which is the floor a user could end up with.
-PKGS=(pyipp==0.17.0 pypdfium2==5.15.2 Pillow==12.0.0 numpy==2.3.2)
+PKGS=(pypdfium2==5.15.2 Pillow==12.0.0 numpy==2.3.2)
 status=0
 
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
