@@ -35,7 +35,10 @@ Updates since 0.3.5 are installed from a single release archive, so a half-finis
 
 **Symptoms:** the log repeats *Error occurred loading flow for integration ipp: cannot import name 'IPPConnectionTLSError' from 'pyipp'*.
 
-Home Print 1.0.5 and earlier installed their own copy of the IPP library over the one Home Assistant uses ([#13](https://github.com/ada-kilinc/home-print/issues/13)). Later versions use Home Assistant's copy, but updating Home Print doesn't put back the files that were already replaced.
+Home Print 1.0.5 and earlier installed its own copy of the IPP library over the one Home Assistant uses ([#13](https://github.com/ada-kilinc/home-print/issues/13)). Since 1.0.6 it uses Home Assistant's copy, but updating Home Print doesn't put back the files that were already replaced.
 
 1. Update Home Print in **HACS** and restart Home Assistant.
 2. Get a fresh copy of Home Assistant Core. The next Core update does this. To do it now on Home Assistant OS, run `ha core rebuild` in the terminal; with Docker, recreate the container.
+3. Check **Settings → System → Logs** again. New `IPPConnectionTLSError` lines should no longer appear.
+
+**Still there?** [Open an issue](https://github.com/ada-kilinc/home-print/issues/new) with the full error, your Home Print version (HACS) and your Home Assistant version.

@@ -102,6 +102,8 @@ A printer plugged into your Home Assistant machine with USB can be shared with t
 
 **I updated Home Print. Do open dashboards change?** Yes, after Home Assistant restarts. Until then, Home Print shows a notice in **Settings → Repairs** and on the card (admins get a **Restart** button there). An open card notices the newer version within a minute, or as soon as you come back to the tab or app, and shows a **Reload** button. It never reloads the page by itself, so tap it when it suits you.
 
+**The log says "cannot import name 'IPPConnectionTLSError' from 'pyipp'".** Update to Home Print 1.0.6 or later, then follow [Troubleshooting](docs/troubleshooting.md#the-built-in-ipp-integration-stopped-working).
+
 **The card says "Custom element doesn't exist".** See [Troubleshooting](docs/troubleshooting.md#the-card-doesnt-show-up).
 
 **Something doesn't work with my printer.** Open an issue and attach the diagnostics file: **Settings → Devices & services → Home Print → ⋮ → Download diagnostics**. Serial numbers, addresses and locations are removed from it.
