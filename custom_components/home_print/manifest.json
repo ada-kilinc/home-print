@@ -1,7 +1,7 @@
 {
   "domain": "home_print",
   "name": "Home Print",
-  "after_dependencies": ["zeroconf"],
+  "after_dependencies": ["ipp", "zeroconf"],
   "codeowners": ["@ada-kilinc"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
@@ -9,7 +9,7 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/ada-kilinc/home-print/issues",
-  "requirements": ["pyipp==0.17.0", "pypdfium2==5.15.2", "numpy>=2.3.2"],
+  "requirements": ["pypdfium2==5.15.2", "numpy>=2.3.2"],
   "version": "1.0.5",
   "zeroconf": [
     "_ipp._tcp.local.",

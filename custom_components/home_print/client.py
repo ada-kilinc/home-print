@@ -6,6 +6,9 @@ import struct
 from typing import Any
 
 import aiohttp
+
+# Core's ipp integration brings this module (manifest: after_dependencies), as
+# pyipp or its fork aioipp. Never add either to our requirements (#13).
 from pyipp import IPP
 from pyipp.enums import IppOperation, IppStatus, IppTag
 from pyipp.exceptions import (
